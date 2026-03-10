@@ -1,0 +1,189 @@
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #121212;
+  color: #ffffff;
+}
+
+.game-title {
+  color: #2ac1b6;
+}
+
+.small-title {
+  color: #229b93;
+  font-size: 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.box1,
+.box2 {
+  border: 2px solid #229b93;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 10px;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background-color: #1e1e1e;
+}
+
+.drag-labels,
+.target-labels {
+  height: 50px;
+  border: 2px solid #229b93;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 5px;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background-color: #1e1e1e;
+}
+
+.target-labels.correct {
+  background-color: #1b8f4a;
+  border-color: rgba(27, 143, 74, 0.6);
+  color: #eafaf0;
+}
+
+/* Message box below the game */
+.game-message {
+  max-width: 1000px;
+  margin: 12px auto 28px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #2ac1b6;
+  color: #dff7ec;
+  border: 1px solid rgba(83, 214, 167, 0.12);
+  opacity: 0;
+  text-align: center;
+}
+/* Class for when the JS function adds the "show" class */
+.game-message.show {
+  opacity: 1;
+}
+
+#score {
+  height: 50px;
+  border: 2px solid #229b93;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 2px;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background-color: #1e1e1e;
+}
+
+h4 {
+  font-size: 1.5rem;
+  margin-top: 10px;
+  color: #177a74;
+}
+
+.nav-class {
+  width: 100%;
+  background: #1e1e1e;
+  border-bottom: 2px solid #229b93;
+  margin: 0 auto;
+  padding: 12px 18px;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Ensure the main page wrapper expands to push footer to bottom */
+body > .d-flex {
+  flex: 1 0 auto;
+}
+
+.footer {
+  background: #1e1e1e;
+  border-top: 2px solid #229b93;
+  color: #ffffff;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: row;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1em;
+}
+
+.footer-link {
+  color: #f1f1f1;
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  color: #00bcd4;
+}
+
+/* Simple homepage with centered diameter entry */
+body.diameter-home {
+  justify-content: center;
+  align-items: center;
+}
+
+.home-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.upload-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.upload-entry input[type="file"] {
+  color: #ffffff;
+}
+
+.upload-entry input[type="file"]::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid #229b93;
+  border-radius: 6px;
+  background-color: #1e1e1e;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.upload-entry input[type="file"]::file-selector-button:hover {
+  border-color: #2ac1b6;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.entry input[type="text"] {
+  padding: 0.5rem 0.6rem;
+  font-size: 1rem;
+  border: 2px solid #229b93;
+  border-radius: 6px;
+  width: 170px;
+  background-color: #1e1e1e;
+  color: #ffffff;
+}
