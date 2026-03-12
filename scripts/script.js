@@ -16,14 +16,51 @@ const cameraPreview = document.getElementById("camera-preview");
 const captureCanvas = document.getElementById("capture-canvas");
 const ticketForm = document.getElementById("ticket-form");
 const ticketIdInput = document.getElementById("ticket-id");
+const truckNameInput = document.getElementById("truck-name");
 const diameterInput = document.getElementById("diameter");
 const scanStatus = document.getElementById("scan-status");
 const barcodeResult = document.getElementById("barcode-result");
 const scanPill = document.getElementById("scan-pill");
+const submissionStatus = document.getElementById("submission-status");
 const submissionPreview = document.getElementById("submission-preview");
 const itemTypeInputs = Array.from(document.querySelectorAll('input[name="itemType"]'));
+const submitTicketButton = document.getElementById("submit-ticket-btn");
 
 let activeStream = null;
+let supabaseClient = null;
+
+function setSubmissionState(message, state = "idle") {
+  submissionStatus.textContent = message;
+  submissionStatus.dataset.state = state;
+}
+
+function initializeSupabase() {
+  const config = window.SUPABASE_CONFIG;
+  const supabaseFactory = window.supabase;
+  const publicKey = config?.publishableKey || config?.anonKey || "";
+
+  if (!supabaseFactory?.createClient) {
+    setSubmissionState("Supabase client library failed to load. Check your network connection.", "error");
+    return;
+  }
+
+  if (
+    !config?.url ||
+    !publicKey ||
+    config.url.includes("your-project") ||
+    publicKey.includes("your-publishable-key") ||
+    publicKey.includes("your-anon-key")
+  ) {
+    setSubmissionState(
+      "Supabase is not configured yet. Add your project URL and publishable key to scripts/supabase-config.js.",
+      "idle",
+    );
+    return;
+  }
+
+  supabaseClient = supabaseFactory.createClient(config.url, publicKey);
+  setSubmissionState(`Supabase connected. Form submissions will insert into the ${config.table} table.`, "success");
+}
 
 function setScanState(message, state = "idle") {
   scanStatus.textContent = message;
@@ -152,13 +189,71 @@ function captureFrameAndScan() {
 
 function buildPayload() {
   const selectedItemType = itemTypeInputs.find((input) => input.checked)?.value || "";
+  const config = window.SUPABASE_CONFIG || {};
 
   return {
     barcodeValue: ticketIdInput.value.trim(),
+    truckName: truckNameInput.value.trim(),
     itemType: selectedItemType,
     diameter: diameterInput.value.trim(),
     scannedAt: new Date().toISOString(),
+    source: config.sourceLabel || "ticket-intake-web",
   };
+}
+
+function validatePayload(payload) {
+  if (!payload.barcodeValue) {
+    return "Scan a barcode or enter the barcode value before submitting.";
+  }
+
+  if (!payload.itemType) {
+    return "Choose whether the ticket is for a hanger or leaner.";
+  }
+
+  if (!payload.truckName) {
+    return "Enter the truck name before submitting.";
+  }
+
+  if (!payload.diameter) {
+    return "Enter the diameter before submitting.";
+  }
+
+  return "";
+}
+
+async function savePayloadToSupabase(payload) {
+  if (!supabaseClient) {
+    setSubmissionState("Preview updated. Supabase insert skipped because the client is not configured yet.", "idle");
+    return;
+  }
+
+  const tableName = window.SUPABASE_CONFIG.table;
+  const row = {
+    barcode_value: payload.barcodeValue,
+    truck_name: payload.truckName,
+    item_type: payload.itemType,
+    diameter: payload.diameter,
+    scanned_at: payload.scannedAt,
+    source: payload.source,
+  };
+
+  setSubmissionState("Saving ticket to Supabase...", "working");
+  submitTicketButton.disabled = true;
+
+  try {
+    const {error} = await supabaseClient.from(tableName).insert([row]);
+
+    if (error) {
+      throw error;
+    }
+
+    setSubmissionState(`Ticket saved to Supabase table ${tableName}.`, "success");
+  } catch (error) {
+    console.error(error);
+    setSubmissionState(`Supabase insert failed: ${error.message}`, "error");
+  } finally {
+    submitTicketButton.disabled = false;
+  }
 }
 
 itemTypeInputs.forEach((input) => {
@@ -201,7 +296,17 @@ ticketForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const payload = buildPayload();
+  const validationMessage = validatePayload(payload);
+
+  if (validationMessage) {
+    setSubmissionState(validationMessage, "error");
+    submissionPreview.textContent = JSON.stringify(payload, null, 2);
+    return;
+  }
+
   submissionPreview.textContent = JSON.stringify(payload, null, 2);
+  savePayloadToSupabase(payload);
 });
 
 window.addEventListener("beforeunload", stopCamera);
+initializeSupabase();

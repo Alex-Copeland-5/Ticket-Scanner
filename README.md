@@ -1,3 +1,37 @@
 # Ticket-Scanner
 
-This website processes the barcodes and automatically stores the extracted data in a database for C&amp;C Service.
+This website scans a ticket barcode, captures the truck name, item type, and diameter, and can insert the result into Supabase for C&amp;C Service.
+
+## Supabase Setup
+
+1. Create a Supabase project at https://supabase.com.
+2. In the Supabase dashboard, open the SQL Editor and run the contents of [supabase-setup.sql](supabase-setup.sql).
+3. In Project Settings > API, copy these values:
+   - Project URL
+   - Project API publishable key
+4. Open [scripts/supabase-config.js](scripts/supabase-config.js) and replace:
+   - `https://your-project-id.supabase.co` with your project URL
+   - `publishableKey` with your publishable key
+   - `tickets` if you want to use a different table name
+5. Serve the site locally and submit a ticket. The payload preview will still render, and once configured, the form will also insert into Supabase.
+
+## Expected Table Columns
+
+The current form submits these fields:
+
+- `barcodeValue`
+- `truckName`
+- `itemType`
+- `diameter`
+- `scannedAt`
+- `source`
+
+The insert logic writes to the `tickets` table. If you rename columns in Supabase, update the payload mapping in [scripts/script.js](scripts/script.js).
+
+## Important Notes
+
+- Use the publishable key for this browser app.
+- The legacy `anonKey` still works and remains as a fallback in the current config, but Supabase now recommends publishable keys for public clients.
+- Never use a secret key or service role key in this frontend.
+- Keep Row Level Security enabled and only add the policies you actually need.
+- If you later want staff login, add Supabase Auth and tighten the insert policy.

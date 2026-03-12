@@ -19,12 +19,13 @@
         <h1>Capture the ticket barcode, then log the store details.</h1>
         <p class="hero-copy">
           This intake screen is dedicated to C&amp;C Service and is tuned for fast ticket receiving. Users can upload a
-          ticket image or take one from the browser camera, then confirm the scanned barcode, item type, and diameter.
+          ticket image or take one from the browser camera, then confirm the scanned barcode, truck name, item type, and
+          diameter.
         </p>
         <ul class="hero-points">
           <li>Upload a stored ticket image from a phone or workstation</li>
           <li>Use the browser camera to capture a live ticket photo</li>
-          <li>Review the scanned barcode, hanger or leaner selection, and diameter</li>
+          <li>Review the scanned barcode, truck name, hanger or leaner selection, and diameter</li>
         </ul>
       </section>
 
@@ -83,6 +84,11 @@
                 />
               </div>
 
+              <div class="input-group">
+                <label for="truck-name">Truck name</label>
+                <input id="truck-name" name="truckName" type="text" placeholder="e.g. Truck 12" autocomplete="off" />
+              </div>
+
               <fieldset class="input-group item-type-group">
                 <legend>Item type</legend>
                 <div class="choice-row">
@@ -116,13 +122,20 @@
               <h2 id="payload-heading">Submission preview</h2>
             </div>
           </div>
-          <p class="payload-copy">Use this JSON preview as the handoff shape for your later Supabase insert.</p>
+          <p class="payload-copy">
+            This preview matches the payload that will be inserted into Supabase once the client is configured.
+          </p>
+          <p id="submission-status" class="submission-status" aria-live="polite">
+            Supabase is not configured yet. Add your project URL and publishable key to enable inserts.
+          </p>
           <pre id="submission-preview" class="submission-preview">Submit the form to preview the payload.</pre>
         </section>
       </section>
     </main>
 
     <script src="https://unpkg.com/quagga/dist/quagga.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="scripts/supabase-config.js"></script>
     <script src="scripts/script.js"></script>
   </body>
 </html>

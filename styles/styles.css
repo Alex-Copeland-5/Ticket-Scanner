@@ -324,6 +324,24 @@ button:disabled {
   color: var(--brand-sand);
 }
 
+.submission-status {
+  min-height: 1.2rem;
+  margin: 0 0 1rem;
+  color: var(--brand-sand);
+}
+
+.submission-status[data-state="success"] {
+  color: var(--brand-success);
+}
+
+.submission-status[data-state="working"] {
+  color: var(--brand-warning);
+}
+
+.submission-status[data-state="error"] {
+  color: var(--brand-error);
+}
+
 .barcode-result,
 .submission-preview {
   border: 1px solid rgba(244, 236, 229, 0.14);
