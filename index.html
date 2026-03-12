@@ -3,22 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Diameter Entry</title>
+    <title>Ticket Intake POC</title>
     <link rel="stylesheet" href="styles/styles.css" />
   </head>
-  <body class="diameter-home">
-    <div class="home-controls">
-      <div class="upload-entry">
-        <label for="image-upload">Upload image:</label>
-        <input id="image-upload" name="image-upload" type="file" accept="image/*" aria-label="Upload image" />
-      </div>
+  <body class="ticket-app">
+    <main class="ticket-shell">
+      <section class="hero-panel">
+        <p class="eyebrow">Ticket Intake</p>
+        <h1>Capture the barcode first, then finish the form.</h1>
+        <p class="hero-copy">
+          This proof of concept lets employees upload a photo of a paper ticket or take one from the browser camera.
+          Once the barcode is decoded, the scanned value is filled in automatically so the user only needs to mark the
+          item type and diameter.
+        </p>
+        <ul class="hero-points">
+          <li>Upload an existing ticket photo</li>
+          <li>Use the browser camera and capture a frame</li>
+          <li>Review the scanned barcode, item type, and diameter before submission</li>
+        </ul>
+      </section>
 
-      <div class="entry">
-        <label for="diameter">Enter diameter:</label>
-        <input id="diameter" name="diameter" type="text" aria-label="Enter diameter" />
-      </div>
-    </div>
+      <section class="form-panel">
+        <form id="ticket-form" class="ticket-form">
+          <div class="scanner-card">
+            <div class="scanner-header">
+              <div>
+                <p class="section-label">Step 1</p>
+                <h2>Scan ticket barcode</h2>
+              </div>
+              <span id="scan-pill" class="scan-pill">Waiting for scan</span>
+            </div>
 
+            <div class="scan-grid">
+              <div class="input-group input-group-wide">
+                <label for="image-upload">Upload ticket image</label>
+                <input id="image-upload" name="image-upload" type="file" accept="image/*" capture="environment" />
+              </div>
+
+              <div class="camera-actions">
+                <button id="start-camera-btn" type="button">Start camera</button>
+                <button id="capture-image-btn" type="button" disabled>Capture and scan</button>
+                <button id="stop-camera-btn" type="button" class="button-secondary" disabled>Stop camera</button>
+              </div>
+            </div>
+
+            <div class="camera-preview-wrap">
+              <video id="camera-preview" class="camera-preview" playsinline muted aria-label="Camera preview"></video>
+              <canvas id="capture-canvas" class="scanner-hidden" aria-hidden="true"></canvas>
+            </div>
+
+            <p id="scan-status" class="scan-status" aria-live="polite">
+              Choose an image or start the camera to scan a barcode.
+            </p>
+            <div id="barcode-result" class="barcode-result">No barcode scanned yet.</div>
+          </div>
+
+          <div class="details-card">
+            <div class="scanner-header">
+              <div>
+                <p class="section-label">Step 2</p>
+                <h2>Complete ticket details</h2>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <label for="ticket-id">Scanned barcode value</label>
+                <input
+                  id="ticket-id"
+                  name="ticketId"
+                  type="text"
+                  placeholder="Scanned barcode will appear here"
+                  autocomplete="off"
+                />
+              </div>
+
+              <fieldset class="input-group item-type-group">
+                <legend>Item type</legend>
+                <div class="choice-row">
+                  <label class="choice-chip" for="item-type-hanger">
+                    <input id="item-type-hanger" name="itemType" type="checkbox" value="hanger" />
+                    <span>Hanger</span>
+                  </label>
+                  <label class="choice-chip" for="item-type-leaner">
+                    <input id="item-type-leaner" name="itemType" type="checkbox" value="leaner" />
+                    <span>Leaner</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="input-group">
+                <label for="diameter">Diameter</label>
+                <input id="diameter" name="diameter" type="text" inputmode="decimal" placeholder="e.g. 4.25" />
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button id="submit-ticket-btn" type="submit">Review payload</button>
+            </div>
+          </div>
+        </form>
+
+        <section class="payload-card" aria-labelledby="payload-heading">
+          <div class="scanner-header">
+            <div>
+              <p class="section-label">Step 3</p>
+              <h2 id="payload-heading">Submission preview</h2>
+            </div>
+          </div>
+          <p class="payload-copy">Use this JSON preview as the handoff shape for your later Supabase insert.</p>
+          <pre id="submission-preview" class="submission-preview">Submit the form to preview the payload.</pre>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/quagga/dist/quagga.min.js"></script>
     <script src="scripts/script.js"></script>
   </body>
 </html>
