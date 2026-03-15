@@ -341,6 +341,10 @@ button:disabled {
   object-fit: cover;
 }
 
+.camera-actions {
+  margin-top: 1rem;
+}
+
 .scan-status {
   min-height: 1.2rem;
   margin: 1rem 0 0;
@@ -420,5 +424,15 @@ button:disabled {
 
   .scanner-header {
     flex-direction: column;
+  }
+
+  .camera-actions,
+  .submit-row {
+    flex-direction: column;
+  }
+
+  .camera-actions button,
+  .submit-row button {
+    width: 100%;
   }
 }

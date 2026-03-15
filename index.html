@@ -45,17 +45,17 @@
                 <label for="image-upload">Upload ticket image</label>
                 <input id="image-upload" name="image-upload" type="file" accept="image/*" capture="environment" />
               </div>
-
-              <div class="camera-actions">
-                <button id="start-camera-btn" type="button">Start camera</button>
-                <button id="capture-image-btn" type="button" disabled>Capture and scan</button>
-                <button id="stop-camera-btn" type="button" class="button-secondary" disabled>Stop camera</button>
-              </div>
             </div>
 
             <div class="camera-preview-wrap">
               <video id="camera-preview" class="camera-preview" playsinline muted aria-label="Camera preview"></video>
               <canvas id="capture-canvas" class="scanner-hidden" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="camera-actions">
+              <button id="start-camera-btn" type="button">Start camera</button>
+              <button id="capture-image-btn" type="button" disabled>Capture and scan</button>
+              <button id="stop-camera-btn" type="button" class="button-secondary" disabled>Stop camera</button>
             </div>
 
             <p id="scan-status" class="scan-status" aria-live="polite">
