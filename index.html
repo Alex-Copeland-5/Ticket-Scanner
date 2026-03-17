@@ -62,6 +62,7 @@
               Choose an image or start the camera to scan a barcode.
             </p>
             <div id="barcode-result" class="barcode-result">No barcode scanned yet.</div>
+            <div id="attached-image-status" class="attachment-status">No validation image attached yet.</div>
           </div>
 
           <div class="details-card">
@@ -130,7 +131,8 @@
             </div>
           </div>
           <p class="payload-copy">
-            This preview matches the payload that will be inserted into Supabase once the client is configured.
+            This preview matches the ticket payload that will be inserted into Supabase. When configured, the attached
+            ticket image will also be uploaded to Supabase Storage and linked to the saved ticket.
           </p>
           <p id="submission-status" class="submission-status" aria-live="polite">
             Supabase is not configured yet. Add your project URL and publishable key to enable inserts.

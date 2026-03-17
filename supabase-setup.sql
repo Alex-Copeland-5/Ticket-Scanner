@@ -8,10 +8,18 @@ create table if not exists public.tickets (
   diameter text not null,
   scanned_at timestamptz not null,
   source text not null default 'cc-service-intake',
+  image_path text,
+  image_filename text,
+  image_mime_type text,
+  image_size_bytes bigint,
   created_at timestamptz not null default timezone('utc', now())
 );
 
 alter table public.tickets add column if not exists truck_name text;
+alter table public.tickets add column if not exists image_path text;
+alter table public.tickets add column if not exists image_filename text;
+alter table public.tickets add column if not exists image_mime_type text;
+alter table public.tickets add column if not exists image_size_bytes bigint;
 
 alter table public.tickets enable row level security;
 
@@ -30,3 +38,17 @@ to authenticated
 using (true);
 
 comment on table public.tickets is 'Ticket intake records submitted from the C&C Service web intake form.';
+
+drop policy if exists "Allow anonymous uploads to ticket-images bucket" on storage.objects;
+create policy "Allow anonymous uploads to ticket-images bucket"
+on storage.objects
+for insert
+to anon
+with check (bucket_id = 'ticket-images');
+
+drop policy if exists "Allow authenticated reads from ticket-images bucket" on storage.objects;
+create policy "Allow authenticated reads from ticket-images bucket"
+on storage.objects
+for select
+to authenticated
+using (bucket_id = 'ticket-images');

@@ -20,6 +20,7 @@ const truckNameInput = document.getElementById("truck-name");
 const diameterInput = document.getElementById("diameter");
 const scanStatus = document.getElementById("scan-status");
 const barcodeResult = document.getElementById("barcode-result");
+const attachedImageStatus = document.getElementById("attached-image-status");
 const scanPill = document.getElementById("scan-pill");
 const submissionStatus = document.getElementById("submission-status");
 const submissionPreview = document.getElementById("submission-preview");
@@ -28,6 +29,46 @@ const submitTicketButton = document.getElementById("submit-ticket-btn");
 
 let activeStream = null;
 let supabaseClient = null;
+let selectedImageFile = null;
+
+function formatFileSize(bytes) {
+  if (!bytes) {
+    return "0 KB";
+  }
+
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function setSelectedImage(file, sourceLabel) {
+  selectedImageFile = file;
+  attachedImageStatus.textContent = `Validation image attached from ${sourceLabel}: ${file.name} (${formatFileSize(file.size)}).`;
+}
+
+function getFileExtension(file) {
+  const extensionFromName = file.name.split(".").pop()?.toLowerCase();
+
+  if (extensionFromName && extensionFromName !== file.name.toLowerCase()) {
+    return extensionFromName;
+  }
+
+  if (file.type === "image/png") {
+    return "png";
+  }
+
+  if (file.type === "image/webp") {
+    return "webp";
+  }
+
+  return "jpg";
+}
+
+function buildImageStoragePath(ticketId, file) {
+  return `${ticketId}/validation.${getFileExtension(file)}`;
+}
 
 function setSubmissionState(message, state = "idle") {
   submissionStatus.textContent = message;
@@ -59,7 +100,10 @@ function initializeSupabase() {
   }
 
   supabaseClient = supabaseFactory.createClient(config.url, publicKey);
-  setSubmissionState(`Supabase connected. Form submissions will insert into the ${config.table} table.`, "success");
+  setSubmissionState(
+    `Supabase connected. Form submissions will insert into ${config.table} and upload images to ${config.bucket}.`,
+    "success",
+  );
 }
 
 function setScanState(message, state = "idle") {
@@ -183,8 +227,30 @@ function captureFrameAndScan() {
   const context = captureCanvas.getContext("2d");
   context.drawImage(cameraPreview, 0, 0, width, height);
 
-  const imageDataUrl = captureCanvas.toDataURL("image/jpeg", 0.95);
-  decodeImage(imageDataUrl, "camera capture");
+  captureCanvas.toBlob(
+    (blob) => {
+      if (!blob) {
+        setScanState("Camera capture failed. Try again.", "error");
+        return;
+      }
+
+      const capturedFile = new File([blob], `ticket-capture-${Date.now()}.jpg`, {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
+
+      setSelectedImage(capturedFile, "camera capture");
+
+      const objectUrl = URL.createObjectURL(capturedFile);
+      decodeImage(objectUrl, "camera capture");
+
+      setTimeout(() => {
+        URL.revokeObjectURL(objectUrl);
+      }, 1000);
+    },
+    "image/jpeg",
+    0.95,
+  );
 }
 
 function buildPayload() {
@@ -202,6 +268,10 @@ function buildPayload() {
 }
 
 function validatePayload(payload) {
+  if (!selectedImageFile) {
+    return "Attach a validation image by uploading one or using Capture and scan.";
+  }
+
   if (!payload.barcodeValue) {
     return "Scan a barcode or enter the barcode value before submitting.";
   }
@@ -221,33 +291,56 @@ function validatePayload(payload) {
   return "";
 }
 
+async function uploadTicketImage(ticketId, storagePath) {
+  const config = window.SUPABASE_CONFIG || {};
+  const bucketName = config.bucket || "ticket-images";
+
+  const {error: uploadError} = await supabaseClient.storage.from(bucketName).upload(storagePath, selectedImageFile, {
+    contentType: selectedImageFile.type || "image/jpeg",
+    upsert: false,
+  });
+
+  if (uploadError) {
+    throw new Error(`Image upload failed: ${uploadError.message}`);
+  }
+}
+
 async function savePayloadToSupabase(payload) {
   if (!supabaseClient) {
-    setSubmissionState("Preview updated. Supabase insert skipped because the client is not configured yet.", "idle");
+    setSubmissionState("Preview updated. Supabase save skipped because the client is not configured yet.", "idle");
     return;
   }
 
   const tableName = window.SUPABASE_CONFIG.table;
+  const ticketId = crypto.randomUUID();
+  const imageStoragePath = buildImageStoragePath(ticketId, selectedImageFile);
   const row = {
+    id: ticketId,
     barcode_value: payload.barcodeValue,
     truck_name: payload.truckName,
     item_type: payload.itemType,
     diameter: payload.diameter,
     scanned_at: payload.scannedAt,
     source: payload.source,
+    image_path: imageStoragePath,
+    image_filename: selectedImageFile.name,
+    image_mime_type: selectedImageFile.type || "image/jpeg",
+    image_size_bytes: selectedImageFile.size,
   };
 
-  setSubmissionState("Saving ticket to Supabase...", "working");
+  setSubmissionState("Saving ticket and validation image to Supabase...", "working");
   submitTicketButton.disabled = true;
 
   try {
+    await uploadTicketImage(ticketId, imageStoragePath);
+
     const {error} = await supabaseClient.from(tableName).insert([row]);
 
     if (error) {
       throw error;
     }
 
-    setSubmissionState(`Ticket saved to Supabase table ${tableName}.`, "success");
+    setSubmissionState(`Ticket and validation image saved to Supabase table ${tableName}.`, "success");
   } catch (error) {
     console.error(error);
     setSubmissionState(`Supabase insert failed: ${error.message}`, "error");
@@ -276,6 +369,8 @@ imageUploadInput.addEventListener("change", (event) => {
   if (!file) {
     return;
   }
+
+  setSelectedImage(file, "uploaded image");
 
   const objectUrl = URL.createObjectURL(file);
   decodeImage(objectUrl, "uploaded image");

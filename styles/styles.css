@@ -370,6 +370,7 @@ button:disabled {
 }
 
 .barcode-result,
+.attachment-status,
 .submission-preview {
   border: 1px solid rgba(244, 236, 229, 0.14);
   border-radius: 18px;
@@ -385,6 +386,11 @@ button:disabled {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+
+.attachment-status {
+  margin-top: 0.75rem;
+  color: var(--brand-steel);
 }
 
 .submission-preview {

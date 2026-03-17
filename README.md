@@ -9,11 +9,14 @@ This website scans a ticket barcode, captures the truck name, item type, and dia
 3. In Project Settings > API, copy these values:
    - Project URL
    - Project API publishable key
-4. Open [scripts/supabase-config.js](scripts/supabase-config.js) and replace:
+4. In Storage, create a private bucket named `ticket-images`.
+   - Recommended limits: 10 MB max file size and `image/jpeg,image/png,image/webp`
+5. Open [scripts/supabase-config.js](scripts/supabase-config.js) and replace:
    - `https://your-project-id.supabase.co` with your project URL
    - `publishableKey` with your publishable key
    - `tickets` if you want to use a different table name
-5. Serve the site locally and submit a ticket. The payload preview will still render, and once configured, the form will also insert into Supabase.
+   - `ticket-images` if you want to use a different bucket name
+6. Serve the site locally and submit a ticket. The payload preview will still render, and once configured, the form will insert the ticket row into Supabase and upload the attached image to Storage.
 
 ## Expected Table Columns
 
@@ -25,6 +28,10 @@ The current form submits these fields:
 - `diameter`
 - `scannedAt`
 - `source`
+- `image_path`
+- `image_filename`
+- `image_mime_type`
+- `image_size_bytes`
 
 The insert logic writes to the `tickets` table. If you rename columns in Supabase, update the payload mapping in [scripts/script.js](scripts/script.js).
 
