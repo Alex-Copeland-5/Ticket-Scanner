@@ -393,6 +393,42 @@ button:disabled {
   color: var(--brand-steel);
 }
 
+.recent-ticket-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.recent-ticket-item {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid rgba(244, 236, 229, 0.14);
+  border-radius: 18px;
+  background: var(--bg-panel-soft);
+}
+
+.recent-ticket-topline,
+.recent-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.recent-ticket-barcode {
+  font-weight: 700;
+}
+
+.recent-ticket-time,
+.recent-ticket-meta {
+  color: var(--brand-steel);
+  font-size: 0.94rem;
+}
+
+.recent-ticket-item button {
+  justify-self: start;
+}
+
 .submission-preview {
   margin: 0;
   overflow: auto;

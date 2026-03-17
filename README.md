@@ -17,6 +17,7 @@ This website scans a ticket barcode, captures the truck name, item type, and dia
    - `tickets` if you want to use a different table name
    - `ticket-images` if you want to use a different bucket name
 6. Serve the site locally and submit a ticket. The payload preview will still render, and once configured, the form will insert the ticket row into Supabase and upload the attached image to Storage.
+7. If you are enabling duplicate blocking on an existing project, remove any old duplicate barcodes before running the unique index statement in [supabase-setup.sql](supabase-setup.sql).
 
 ## Expected Table Columns
 
@@ -32,8 +33,16 @@ The current form submits these fields:
 - `image_filename`
 - `image_mime_type`
 - `image_size_bytes`
+- `updated_at`
 
 The insert logic writes to the `tickets` table. If you rename columns in Supabase, update the payload mapping in [scripts/script.js](scripts/script.js).
+
+## Recent Session Editing
+
+- The UI keeps the last few submitted tickets in `sessionStorage` for the current browser session.
+- Users can reopen one of those recent tickets and update it from the page.
+- Barcode uniqueness is enforced at the database level, so older duplicate submissions are rejected.
+- The anonymous update policy is only a temporary convenience for recent-session edits. For stronger security, replace it later with authenticated staff updates.
 
 ## Important Notes
 

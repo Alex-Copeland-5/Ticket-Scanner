@@ -71,6 +71,7 @@
                 <p class="section-label">Step 2</p>
                 <h2>Complete ticket details</h2>
               </div>
+              <span id="form-mode-pill" class="scan-pill">New ticket</span>
             </div>
 
             <div class="form-grid">
@@ -113,12 +114,21 @@
 
               <div class="input-group">
                 <label for="diameter">Diameter</label>
-                <input id="diameter" name="diameter" type="text" inputmode="decimal" placeholder="e.g. 4.25" />
+                <input
+                  id="diameter"
+                  name="diameter"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="e.g. 4.25"
+                />
               </div>
             </div>
 
             <div class="submit-row">
-              <button id="submit-ticket-btn" type="submit">Review payload</button>
+              <button id="submit-ticket-btn" type="submit">Save ticket</button>
+              <button id="cancel-edit-btn" type="button" class="button-secondary" hidden>Cancel edit</button>
             </div>
           </div>
         </form>
@@ -138,6 +148,21 @@
             Supabase is not configured yet. Add your project URL and publishable key to enable inserts.
           </p>
           <pre id="submission-preview" class="submission-preview">Submit the form to preview the payload.</pre>
+        </section>
+
+        <section class="payload-card recent-card" aria-labelledby="recent-tickets-heading">
+          <div class="scanner-header">
+            <div>
+              <p class="section-label">Step 4</p>
+              <h2 id="recent-tickets-heading">Recent tickets this session</h2>
+            </div>
+          </div>
+          <p class="payload-copy">
+            Use this list to reopen one of the last tickets submitted from this browser session and correct a recent
+            mistake.
+          </p>
+          <p id="recent-tickets-empty" class="payload-copy">No tickets saved in this session yet.</p>
+          <div id="recent-tickets-list" class="recent-ticket-list"></div>
         </section>
       </section>
     </main>

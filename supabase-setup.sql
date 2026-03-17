@@ -12,6 +12,7 @@ create table if not exists public.tickets (
   image_filename text,
   image_mime_type text,
   image_size_bytes bigint,
+  updated_at timestamptz,
   created_at timestamptz not null default timezone('utc', now())
 );
 
@@ -20,6 +21,9 @@ alter table public.tickets add column if not exists image_path text;
 alter table public.tickets add column if not exists image_filename text;
 alter table public.tickets add column if not exists image_mime_type text;
 alter table public.tickets add column if not exists image_size_bytes bigint;
+alter table public.tickets add column if not exists updated_at timestamptz;
+
+create unique index if not exists tickets_barcode_value_unique on public.tickets (barcode_value);
 
 alter table public.tickets enable row level security;
 
@@ -36,6 +40,14 @@ on public.tickets
 for select
 to authenticated
 using (true);
+
+drop policy if exists "Allow anonymous ticket updates" on public.tickets;
+create policy "Allow anonymous ticket updates"
+on public.tickets
+for update
+to anon
+using (true)
+with check (true);
 
 comment on table public.tickets is 'Ticket intake records submitted from the C&C Service web intake form.';
 
